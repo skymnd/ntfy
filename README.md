@@ -58,8 +58,11 @@ recreated on every start, and entries removed from it are deleted. The file
 contains password hashes and working tokens, so don't commit it.
 
 ### Gitea
-Store the `gitea-runner` token as a Gitea secret named `NTFY_TOKEN`. Add a
-final step to each workflow that should report failures:
+Set an organization-level variable `NTFY_URL` to
+`https://ntfy.<HOMELAB_DOMAIN>/gitea-runner-failures` and an organization-level
+secret `NTFY_TOKEN` to the `gitea-runner` token. Every repository then uses them.
+The message has a high priority, the title `<repo>: <workflow> failed`, and a
+link to the failed run.
 
 ### Grafana
 Contact points are managed under Alerting, and the menu layout differs between
@@ -74,9 +77,6 @@ which opens the contact points page in any version.
    `Bearer` and Authorization Header - Credentials to the `grafana` token.
 5. Select **Test** to send a test notification. It should appear in the ntfy
    app, then save the contact point.
-6. Open **Notification policies** (`/alerting/routes`) and set the default
-   policy's contact point to `ntfy`, or add a nested policy that matches the
-   outage alerts. Set the repeat interval to 4h or more.
 
 The `template=grafana` parameter makes ntfy format Grafana's JSON payload into a
 readable title and message.

@@ -13,8 +13,10 @@ jobs:
   update:
     uses: home/ansible/.gitea/workflows/patch-and-update-lxc.yml@main
     with:
+      ntfy_url: ${{ vars.NTFY_URL }}
       patch_host: ${{ vars.DEPLOY_HOST }}
     secrets:
+      ntfy_token: ${{ secrets.NTFY_TOKEN }}
       ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
       ssh_private_key_passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
       deploy_known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
