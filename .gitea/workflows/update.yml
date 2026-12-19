@@ -1,0 +1,20 @@
+name: Update ntfy LXC
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 0'
+
+concurrency:
+  group: ntfy-lxc-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    uses: home/ansible/.gitea/workflows/patch-and-update-lxc.yml@main
+    with:
+      patch_host: ${{ vars.DEPLOY_HOST }}
+    secrets:
+      ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+      ssh_private_key_passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
+      deploy_known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
