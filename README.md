@@ -29,9 +29,10 @@ post to one topic:
 |---|---|---|
 | `gitea-runner-failures` | `gitea-runner` | Failed Gitea Actions jobs |
 | `grafana-outages` | `grafana` | Services down for more than 15 minutes |
+| `crowdsec-digest` | `crowdsec` | Weekly CrowdSec summary from the public Traefik VM |
 
 The `md` user is an admin, so it can read every topic. Log in as `md` in the
-ntfy app and subscribe to both topics.
+ntfy app and subscribe to all topics.
 
 Generate the values to substitute below:
 ```bash
@@ -46,12 +47,15 @@ auth-users:
   - "md:<md-bcrypt-hash>:admin"
   - "gitea-runner:<gitea-runner-bcrypt-hash>:user"
   - "grafana:<grafana-bcrypt-hash>:user"
+  - "crowdsec:<crowdsec-bcrypt-hash>:user"
 auth-access:
   - "gitea-runner:gitea-runner-failures:wo"
   - "grafana:grafana-outages:wo"
+  - "crowdsec:crowdsec-digest:wo"
 auth-tokens:
   - "gitea-runner:<gitea-runner-token>:gitea-runner"
   - "grafana:<grafana-token>:grafana"
+  - "crowdsec:<crowdsec-token>:crowdsec"
 ```
 Restart with `sudo systemctl restart ntfy`. Users and tokens in this file are
 recreated on every start, and entries removed from it are deleted. The file
@@ -77,6 +81,16 @@ contact point, and select **Test**. It should appear in the ntfy app.
 
 The Terraform config appends `?template=grafana` to the URL, which makes ntfy
 format Grafana's JSON payload into a readable title and message.
+
+### CrowdSec digest
+The public Traefik VM sends one low-priority summary of the week's CrowdSec
+alerts and bans every Monday, instead of a notification per ban. On the Traefik VM, copy `digest.env.template` in the
+traefik-public repo to `digest.env` and set `NTFY_URL` to
+`https://ntfy.<HOMELAB_DOMAIN>/crowdsec-digest` and `NTFY_TOKEN` to the
+`crowdsec` token. See the
+[Traefik public setup notes](../traefik-public/README.md#weekly-digest) for
+the timer, and test with `scripts/crowdsec-digest.sh --dry-run`, then without
+the flag to receive a real message.
 
 ## Metrics
 ntfy serves Prometheus metrics on a separate listener, so they are never
