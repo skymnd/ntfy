@@ -65,21 +65,18 @@ The message has a high priority, the title `<repo>: <workflow> failed`, and a
 link to the failed run.
 
 ### Grafana
-Contact points are managed under Alerting, and the menu layout differs between
-Grafana versions. Go straight to `https://grafana.<HOMELAB_DOMAIN>/alerting/notifications`,
-which opens the contact points page in any version.
+The `ntfy` contact point, the notification policy, and the alert rules are
+managed with Terraform in the grafana repo (`terraform/`). Set `ntfy_url` to
+`https://ntfy.<HOMELAB_DOMAIN>/grafana-outages` and `ntfy_token` to the
+`grafana` token in its `terraform.tfvars`. Don't edit the contact point in the
+Grafana UI, because the next `terraform apply` overwrites it.
 
-1. On the contact points page, select **Add contact point** (in some versions
-   **+ Add contact point** or **New contact point**).
-2. Name: `ntfy`. Integration: **Webhook**.
-3. URL: `https://ntfy.<HOMELAB_DOMAIN>/grafana-outages?template=grafana`
-4. Under **Optional Webhook settings**, set Authorization Header - Scheme to
-   `Bearer` and Authorization Header - Credentials to the `grafana` token.
-5. Select **Test** to send a test notification. It should appear in the ntfy
-   app, then save the contact point.
+To send a test notification, open
+`https://grafana.<HOMELAB_DOMAIN>/alerting/notifications`, open the `ntfy`
+contact point, and select **Test**. It should appear in the ntfy app.
 
-The `template=grafana` parameter makes ntfy format Grafana's JSON payload into a
-readable title and message.
+The Terraform config appends `?template=grafana` to the URL, which makes ntfy
+format Grafana's JSON payload into a readable title and message.
 
 ## Metrics
 ntfy serves Prometheus metrics on a separate listener, so they are never
